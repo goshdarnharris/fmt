@@ -2131,6 +2131,24 @@ struct custom_tag {};
 #  define FMT_BUILTIN
 #endif
 
+#if !FMT_LMN_USE_FLOAT
+#  define FMT_LMN_FLOAT , monostate
+#else
+#  define FMT_LMN_FLOAT
+#endif
+
+#if !FMT_LMN_USE_DOUBLE
+#  define FMT_LMN_DOUBLE , monostate
+#else
+#  define FMT_LMN_DOUBLE
+#endif
+
+#if !FMT_LMN_USE_LONG_DOUBLE
+#  define FMT_LMN_LONG_DOUBLE , monostate
+#else
+#  define FMT_LMN_LONG_DOUBLE
+#endif
+
 // A formatting argument value.
 template <typename Context> class value {
  public:
@@ -2178,9 +2196,9 @@ template <typename Context> class value {
         "mixing character types is disallowed");
   }
 
-  constexpr FMT_INLINE value(float x FMT_BUILTIN) : float_value(x) {}
-  constexpr FMT_INLINE value(double x FMT_BUILTIN) : double_value(x) {}
-  FMT_INLINE value(long double x FMT_BUILTIN) : long_double_value(x) {}
+  constexpr FMT_INLINE value(float x FMT_LMN_FLOAT) : float_value(x) {}
+  constexpr FMT_INLINE value(double x FMT_LMN_DOUBLE) : double_value(x) {}
+  FMT_INLINE value(long double x FMT_LMN_LONG_DOUBLE) : long_double_value(x) {}
 
   FMT_CONSTEXPR FMT_INLINE value(char_type* x FMT_BUILTIN) {
     string.data = x;
@@ -2229,7 +2247,10 @@ template <typename Context> class value {
   constexpr value(const T& named_arg) : value(named_arg.value) {}
 
   template <typename T,
-            FMT_ENABLE_IF(use_formatter<T>::value || !FMT_BUILTIN_TYPES)>
+            FMT_ENABLE_IF(use_formatter<T>::value || !FMT_BUILTIN_TYPES ||
+                        (std::is_same_v<T, float> && !FMT_LMN_USE_FLOAT) || 
+                        (std::is_same_v<T, double> && !FMT_LMN_USE_DOUBLE) || 
+                        (std::is_same_v<T, long double> && !FMT_LMN_USE_LONG_DOUBLE))>
   FMT_CONSTEXPR FMT_INLINE value(T& x) : value(x, custom_tag()) {}
 
   FMT_ALWAYS_INLINE value(const named_arg_info<char_type>* args, size_t size)
